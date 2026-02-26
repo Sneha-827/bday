@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Birthday Surprise</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: radial-gradient(circle, #ff758c, #ff7eb3);
+    font-family: Arial, sans-serif;
+    overflow:hidden;
+}
+
+.gift{
+    font-size:150px;
+    cursor:pointer;
+    transition:0.4s;
+}
+
+.big{
+    font-size:230px;
+}
+
+.hidden{
+    display:none;
+    text-align:center;
+}
+
+#teddy{
+    flex-direction:column;
+    align-items:center;
+}
+
+.pop{
+    animation:pop 0.6s ease forwards;
+}
+
+@keyframes pop{
+    0%{transform:scale(0);}
+    60%{transform:scale(1.4);}
+    100%{transform:scale(1);}
+}
+
+.hbd{
+    color:white;
+    font-size:45px;
+    margin-top:15px;
+    animation:glow 1s infinite alternate;
+}
+
+@keyframes glow{
+    from{ text-shadow:0 0 5px white; }
+    to{ text-shadow:0 0 20px yellow; }
+}
+
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    top:50%;
+    left:50%;
+    animation:blast 2s ease-out forwards;
+}
+
+@keyframes blast{
+    to{
+        transform: translate(var(--x), var(--y)) rotate(720deg);
+        opacity:0;
+    }
+}
+
+#musicBtn{
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.3);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: 0.3s;
+    color:white;
+}
+
+#musicBtn:hover{
+    background: rgba(255,255,255,0.6);
+}
+</style>
+</head>
+
+<body>
+
+<div id="gift" class="gift" onclick="openGift()">🎁</div>
+
+<div id="teddy" class="hidden">
+    <img id="teddyImg" src="teddy.gif" width="250">
+    <div class="hbd">🎉 Happy Birthday, Tej~~💖 🎉</div>
+</div>
+
+<audio id="bgMusic">
+    <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" onclick="toggleMusic()">🔊</button>
+
+<script>
+let clicks = 0;
+let music = document.getElementById("bgMusic");
+let isPlaying = false;
+let fadeInterval;
+
+// 🎵 Reduced default volume
+music.volume = 0.4;   // change to 0.3 if you want softer
+
+function openGift(){
+    clicks++;
+
+    if(clicks==1){
+        document.getElementById("gift").classList.add("big");
+    }
+    else{
+        document.getElementById("gift").style.display="none";
+
+        let teddy = document.getElementById("teddy");
+        teddy.classList.remove("hidden");
+        teddy.style.display="flex";
+
+        document.getElementById("teddyImg").classList.add("pop");
+
+        popConfetti();
+
+        music.volume = 0.4;
+        music.play().catch(()=>{});
+        isPlaying = true;
+        document.getElementById("musicBtn").innerText = "🔊";
+
+        // ⏳ Auto fade after 20 seconds
+        setTimeout(function(){
+            fadeOutMusic();
+        }, 20000);
+    }
+}
+
+function toggleMusic(){
+    if(isPlaying){
+        fadeOutMusic();
+    } else {
+        music.volume = 0.4;
+        music.play().catch(()=>{});
+        document.getElementById("musicBtn").innerText = "🔊";
+        isPlaying = true;
+    }
+}
+
+function fadeOutMusic(){
+    fadeInterval = setInterval(function(){
+        if(music.volume > 0.05){
+            music.volume -= 0.05;
+        } else {
+            clearInterval(fadeInterval);
+            music.pause();
+            music.currentTime = 0;
+            music.volume = 0.4;
+            document.getElementById("musicBtn").innerText = "🔇";
+            isPlaying = false;
+        }
+    }, 200);   // increase to 300 for slower fade
+}
+
+function popConfetti(){
+    for(let i=0;i<90;i++){
+        let c=document.createElement("div");
+        c.classList.add("confetti");
+
+        let x=(Math.random()-0.5)*1200+"px";
+        let y=(Math.random()-0.5)*900+"px";
+
+        c.style.setProperty('--x',x);
+        c.style.setProperty('--y',y);
+
+        c.style.background=
+        ["#FFD700","#FF69B4","#00FFFF","#FFFFFF","#ff4b5c"]
+        [Math.floor(Math.random()*5)];
+
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),2000);
+    }
+}
+</script>
+
+</body>
+</html>
